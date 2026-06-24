@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}All Reports - Admin{% endblock %}
+{% block content %}
+<div class="main-content">
+    <div class="page-header">
+        <div>
+            <div class="page-title"><i class="fas fa-file-medical-alt" style="color:#2980b9"></i> All Diagnostic Reports</div>
+            <div class="page-subtitle">Total: {{ reports|length }} reports</div>
+        </div>
+        <a href="/admin/dashboard" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+    <div class="card">
+        <div class="card-body" style="padding:0">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>Patient</th><th>Age/Gender</th><th>Diabetes</th><th>Anemia</th><th>Heart</th><th>Date</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for r in reports %}
+                    <tr>
+                        <td>#{{ r.id }}</td>
+                        <td><strong>{{ r.patient_name }}</strong></td>
+                        <td>{{ r.age }}, {{ r.gender }}</td>
+                        <td><span class="badge badge-{% if 'High' in r.diabetes_risk %}danger{% elif 'Moderate' in r.diabetes_risk %}warning{% else %}success{% endif %}">{{ r.diabetes_risk }}</span></td>
+                        <td><span class="badge badge-{% if 'High' in r.anemia_risk %}danger{% elif 'Moderate' in r.anemia_risk %}warning{% else %}success{% endif %}">{{ r.anemia_risk }}</span></td>
+                        <td><span class="badge badge-{% if 'High' in r.heart_risk %}danger{% elif 'Moderate' in r.heart_risk %}warning{% else %}success{% endif %}">{{ r.heart_risk }}</span></td>
+                        <td>{{ r.created_at[:10] }}</td>
+                        <td>
+                            <a href="/admin/view_report/{{ r.id }}" class="btn btn-primary btn-sm"><i class="fas fa-eye"></i></a>
+                            <a href="/download_report/{{ r.id }}" class="btn btn-success btn-sm"><i class="fas fa-download"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not reports %}
+                    <tr><td colspan="8" style="text-align:center;padding:2rem;color:#7f8c8d">No reports available.</td></tr>
+                    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

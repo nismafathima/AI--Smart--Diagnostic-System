@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AI Diagnostic System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f2642 0%, #1a3c6e 60%, #2980b9 100%);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .auth-card {
+            background: white; border-radius: 24px; padding: 2.5rem;
+            width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .auth-logo { text-align: center; margin-bottom: 2rem; }
+        .auth-logo i { font-size: 3rem; color: #1a3c6e; }
+        .auth-logo h2 { font-size: 1.5rem; color: #1a3c6e; font-weight: 800; margin-top: 8px; }
+        .auth-logo p { color: #7f8c8d; font-size: 0.875rem; }
+        .form-group { margin-bottom: 1.25rem; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.875rem; color: #2c3e50; }
+        .input-wrap { position: relative; }
+        .input-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #7f8c8d; }
+        input {
+            width: 100%; padding: 12px 14px 12px 40px; border: 1.5px solid #d1dbe8;
+            border-radius: 10px; font-size: 0.9rem; transition: all 0.2s;
+        }
+        input:focus { outline: none; border-color: #2980b9; box-shadow: 0 0 0 3px rgba(41,128,185,0.15); }
+        .btn-submit {
+            width: 100%; padding: 13px; background: linear-gradient(135deg, #1a3c6e, #2980b9);
+            color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(41,128,185,0.35); }
+        .alert { padding: 10px 14px; border-radius: 10px; margin-bottom: 1rem; font-size: 0.875rem; }
+        .alert-danger { background: #fde8e8; color: #c0392b; border: 1px solid #f5c6c6; }
+        .alert-success { background: #e8f8ef; color: #27ae60; border: 1px solid #a9dfbf; }
+        .auth-links { text-align: center; margin-top: 1.25rem; font-size: 0.875rem; color: #7f8c8d; }
+        .auth-links a { color: #2980b9; font-weight: 600; text-decoration: none; }
+        .divider { display: flex; align-items: center; gap: 10px; margin: 1rem 0; color: #bdc3c7; font-size: 0.8rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e0e6ed; }
+    </style>
+</head>
+<body>
+<div class="auth-card">
+    <div class="auth-logo">
+        <i class="fas fa-heartbeat"></i>
+        <h2>AI Diagnostic System</h2>
+        <p>Sign in to access your health portal</p>
+    </div>
+    {% if error %}<div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>{% endif %}
+    {% if success %}<div class="alert alert-success"><i class="fas fa-check-circle"></i> {{ success }}</div>{% endif %}
+    <form method="POST">
+        <div class="form-group">
+            <label>Email Address</label>
+            <div class="input-wrap">
+                <i class="fas fa-envelope"></i>
+                <input type="email" name="email" placeholder="Enter your email" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <div class="input-wrap">
+                <i class="fas fa-lock"></i>
+                <input type="password" name="password" placeholder="Enter your password" required>
+            </div>
+        </div>
+        <button type="submit" class="btn-submit">
+            <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+    </form>
+    <div class="divider">or</div>
+    <div class="auth-links">
+        Don't have an account? <a href="/register">Register here</a><br><br>
+        <a href="/">← Back to Home</a>
+    </div>
+</div>
+</body>
+</html>

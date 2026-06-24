@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard - AI Diagnostic{% endblock %}
+{% block content %}
+<div class="main-content">
+    <div class="page-header">
+        <div>
+            <div class="page-title"><i class="fas fa-chart-bar" style="color:#2980b9"></i> Admin Dashboard</div>
+            <div class="page-subtitle">Manage patients, lab tests, and diagnostic reports</div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+            <div><div class="stat-value">{{ stats.total_patients }}</div><div class="stat-label">Total Patients</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-file-medical"></i></div>
+            <div><div class="stat-value">{{ stats.total_reports }}</div><div class="stat-label">Total Reports</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon red"><i class="fas fa-exclamation-triangle"></i></div>
+            <div><div class="stat-value">{{ stats.high_risk }}</div><div class="stat-label">High Risk Cases</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon orange"><i class="fas fa-flask"></i></div>
+            <div><div class="stat-value">{{ tests|length }}</div><div class="stat-label">Lab Tests Configured</div></div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <!-- Upload Report for Patient -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-cloud-upload-alt"></i> Upload Patient Lab Report</div>
+            <div class="card-body">
+                <form method="POST" action="/admin/upload_report">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Patient Name</label>
+                            <input type="text" name="patient_name" class="form-control" placeholder="Full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Age</label>
+                            <input type="number" name="age" class="form-control" placeholder="Age" min="1" max="120">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gender</label>
+                            <select name="gender" class="form-control">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Patient ID (optional)</label>
+                            <select name="patient_id" class="form-control">
+                                <option value="">-- Select patient --</option>
+                                {% for p in patients %}
+                                <option value="{{ p.id }}">{{ p.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <p style="font-weight:700;color:#1a3c6e;margin:1rem 0 0.75rem;font-size:0.9rem;">🩸 Blood Sugar & Metabolic</p>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Glucose (mg/dL)</label>
+                            <input type="number" name="glucose" class="form-control" placeholder="70–126" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Blood Pressure (mmHg)</label>
+                            <input type="number" name="blood_pressure" class="form-control" placeholder="60–120">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">BMI</label>
+                            <input type="number" name="bmi" class="form-control" placeholder="18.5–40" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Insulin (μU/mL)</label>
+                            <input type="number" name="insulin" class="form-control" placeholder="0–300" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Skin Thickness (mm)</label>
+                            <input type="number" name="skin_thickness" class="form-control" placeholder="10–50">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pregnancies</label>
+                            <input type="number" name="pregnancies" class="form-control" placeholder="0–15" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Diabetes Pedigree (DPF)</label>
+                            <input type="number" name="dpf" class="form-control" placeholder="0.1–2.5" step="0.01">
+                        </div>
+                    </div>
+
+                    <p style="font-weight:700;color:#1a3c6e;margin:0.75rem 0;font-size:0.9rem;">🩸 CBC (Blood Count)</p>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Hemoglobin (g/dL)</label>
+                            <input type="number" name="hemoglobin" class="form-control" placeholder="12–17.5" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">WBC (×10³/μL)</label>
+                            <input type="number" name="wbc" class="form-control" placeholder="4.5–11.0" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Platelets (×10³/μL)</label>
+                            <input type="number" name="platelets" class="form-control" placeholder="150–400">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">RBC (×10⁶/μL)</label>
+                            <input type="number" name="rbc" class="form-control" placeholder="4.5–5.5" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">MCV (fL)</label>
+                            <input type="number" name="mcv" class="form-control" placeholder="80–100" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">MCHC (g/dL)</label>
+                            <input type="number" name="mchc" class="form-control" placeholder="32–36" step="0.1">
+                        </div>
+                    </div>
+
+                    <p style="font-weight:700;color:#1a3c6e;margin:0.75rem 0;font-size:0.9rem;">🫀 Cardiac Values</p>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Chest Pain Type (0-3)</label>
+                            <select name="chest_pain" class="form-control">
+                                <option value="0">0 - Typical Angina</option>
+                                <option value="1">1 - Atypical Angina</option>
+                                <option value="2">2 - Non-Anginal Pain</option>
+                                <option value="3">3 - Asymptomatic</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Cholesterol (mg/dL)</label>
+                            <input type="number" name="cholesterol" class="form-control" placeholder="100–400">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Max Heart Rate (bpm)</label>
+                            <input type="number" name="heart_rate" class="form-control" placeholder="60–200">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Exercise Angina</label>
+                            <select name="exercise_angina" class="form-control">
+                                <option value="0">No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">ST Depression (Oldpeak)</label>
+                            <input type="number" name="oldpeak" class="form-control" placeholder="0.0–6.2" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Major Vessels (CA: 0-3)</label>
+                            <select name="ca" class="form-control">
+                                <option value="0">0</option><option value="1">1</option>
+                                <option value="2">2</option><option value="3">3</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-brain"></i> Run AI Prediction & Generate Report
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Lab Tests Management -->
+        <div>
+            <div class="card" style="margin-bottom:1.5rem">
+                <div class="card-header"><i class="fas fa-flask"></i> Manage Lab Tests</div>
+                <div class="card-body">
+                    <form method="POST" action="/admin/add_test">
+                        <div class="form-group">
+                            <label class="form-label">Test Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. CBC, Blood Sugar" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <input type="text" name="description" class="form-control" placeholder="Brief description">
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Normal Range</label>
+                                <input type="text" name="normal_range" class="form-control" placeholder="e.g. 70-100 mg/dL">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Unit</label>
+                                <input type="text" name="unit" class="form-control" placeholder="mg/dL, g/dL...">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Add Lab Test
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lab tests list -->
+            <div class="card">
+                <div class="card-header"><i class="fas fa-list"></i> Configured Lab Tests</div>
+                <div class="card-body" style="padding:0">
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>Test</th><th>Normal Range</th><th>Unit</th><th>Action</th></tr></thead>
+                            <tbody>
+                            {% for t in tests %}
+                            <tr>
+                                <td><strong>{{ t.name }}</strong><br><small style="color:#7f8c8d">{{ t.description }}</small></td>
+                                <td>{{ t.normal_range }}</td>
+                                <td>{{ t.unit }}</td>
+                                <td><a href="/admin/delete_test/{{ t.id }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this test?')"><i class="fas fa-trash"></i></a></td>
+                            </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Reports -->
+    <div class="card" style="margin-top:1.5rem">
+        <div class="card-header">
+            <i class="fas fa-file-medical-alt"></i> Recent Diagnostic Reports
+            <a href="/admin/all_reports" class="btn btn-outline btn-sm" style="margin-left:auto;border-color:rgba(255,255,255,0.5);color:white">View All</a>
+        </div>
+        <div class="card-body" style="padding:0">
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>#</th><th>Patient</th><th>Diabetes</th><th>Anemia</th><th>Heart</th><th>Date</th><th>Actions</th></tr></thead>
+                    <tbody>
+                    {% for r in reports %}
+                    <tr>
+                        <td>#{{ r.id }}</td>
+                        <td><strong>{{ r.patient_name }}</strong><br><small>Age: {{ r.age }}, {{ r.gender }}</small></td>
+                        <td>
+                            <span class="badge {% if 'High' in r.diabetes_risk %}badge-danger{% elif 'Moderate' in r.diabetes_risk %}badge-warning{% else %}badge-success{% endif %}">
+                                {{ r.diabetes_risk }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if 'High' in r.anemia_risk %}badge-danger{% elif 'Moderate' in r.anemia_risk %}badge-warning{% else %}badge-success{% endif %}">
+                                {{ r.anemia_risk }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if 'High' in r.heart_risk %}badge-danger{% elif 'Moderate' in r.heart_risk %}badge-warning{% else %}badge-success{% endif %}">
+                                {{ r.heart_risk }}
+                            </span>
+                        </td>
+                        <td>{{ r.created_at[:10] }}</td>
+                        <td>
+                            <a href="/admin/view_report/{{ r.id }}" class="btn btn-primary btn-sm"><i class="fas fa-eye"></i></a>
+                            <a href="/download_report/{{ r.id }}" class="btn btn-success btn-sm"><i class="fas fa-download"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not reports %}<tr><td colspan="7" style="text-align:center;color:#7f8c8d;padding:2rem">No reports yet.</td></tr>{% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

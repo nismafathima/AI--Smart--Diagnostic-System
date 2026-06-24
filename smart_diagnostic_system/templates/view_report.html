@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Diagnostic Report #{{ report.id }}{% endblock %}
+{% block extra_styles %}
+<style>
+    .risk-card {
+        border-radius: 16px; padding: 1.5rem; text-align: center;
+        position: relative; overflow: hidden;
+    }
+    .risk-card.high { background: linear-gradient(135deg, #fde8e8, #fcc); border: 1px solid #f5c6c6; }
+    .risk-card.moderate { background: linear-gradient(135deg, #fef5e7, #fde8cc); border: 1px solid #fad7a0; }
+    .risk-card.low { background: linear-gradient(135deg, #e8f8ef, #d5f5e3); border: 1px solid #a9dfbf; }
+    .risk-pct { font-size: 2.5rem; font-weight: 800; margin: 8px 0; }
+    .risk-pct.high { color: #c0392b; }
+    .risk-pct.moderate { color: #e67e22; }
+    .risk-pct.low { color: #27ae60; }
+    .progress-bar { height: 10px; border-radius: 5px; background: #e0e0e0; margin: 8px 0; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 5px; transition: width 1s ease; }
+    .progress-fill.high { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+    .progress-fill.moderate { background: linear-gradient(90deg, #f39c12, #e67e22); }
+    .progress-fill.low { background: linear-gradient(90deg, #2ecc71, #27ae60); }
+    .ai-summary {
+        background: #f8faff; border-left: 4px solid #2980b9; border-radius: 0 12px 12px 0;
+        padding: 1.5rem; font-size: 0.875rem; line-height: 1.8; white-space: pre-wrap;
+        color: #2c3e50;
+    }
+    .lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+    .lab-item { background: #f8faff; border-radius: 12px; padding: 1rem; border: 1px solid #e0e6ed; }
+    .lab-item label { font-size: 0.75rem; color: #7f8c8d; font-weight: 600; text-transform: uppercase; }
+    .lab-item value { font-size: 1.1rem; font-weight: 700; color: #1a3c6e; display: block; margin-top: 4px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="main-content">
+    <div class="page-header">
+        <div>
+            <div class="page-title"><i class="fas fa-file-medical" style="color:#2980b9"></i> Diagnostic Report #{{ report.id }}</div>
+            <div class="page-subtitle">{{ report.patient_name }} | Age {{ report.age }} | {{ report.gender }} | {{ report.created_at[:16] }}</div>
+        </div>
+        <div style="display:flex;gap:10px">
+            <a href="/download_report/{{ report.id }}" class="btn btn-success"><i class="fas fa-download"></i> Download PDF</a>
+            {% if role == 'admin' %}
+            <a href="/admin/dashboard" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Dashboard</a>
+            {% else %}
+            <a href="/patient/dashboard" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Prediction Cards -->
+    <div class="grid-3" style="margin-bottom:1.5rem">
+        {% set d_class = 'high' if 'High' in report.diabetes_risk else ('moderate' if 'Moderate' in report.diabetes_risk else 'low') %}
+        {% set a_class = 'high' if 'High' in report.anemia_risk else ('moderate' if 'Moderate' in report.anemia_risk else 'low') %}
+        {% set h_class = 'high' if 'High' in report.heart_risk else ('moderate' if 'Moderate' in report.heart_risk else 'low') %}
+
+        <div class="risk-card {{ d_class }}">
+            <div style="font-size:2.5rem">🍬</div>
+            <div style="font-weight:700;color:#2c3e50;margin:6px 0">Diabetes Risk</div>
+            <div class="risk-pct {{ d_class }}">{{ report.diabetes_prob }}%</div>
+            <div class="progress-bar"><div class="progress-fill {{ d_class }}" style="width:{{ report.diabetes_prob }}%"></div></div>
+            <span class="badge badge-{{ 'danger' if d_class == 'high' else ('warning' if d_class == 'moderate' else 'success') }}" style="margin-top:8px">
+                {{ report.diabetes_risk }}
+            </span>
+        </div>
+
+        <div class="risk-card {{ a_class }}">
+            <div style="font-size:2.5rem">🩸</div>
+            <div style="font-weight:700;color:#2c3e50;margin:6px 0">Anemia Detection</div>
+            <div class="risk-pct {{ a_class }}">{{ report.anemia_prob }}%</div>
+            <div class="progress-bar"><div class="progress-fill {{ a_class }}" style="width:{{ report.anemia_prob }}%"></div></div>
+            <span class="badge badge-{{ 'danger' if a_class == 'high' else ('warning' if a_class == 'moderate' else 'success') }}" style="margin-top:8px">
+                {{ report.anemia_risk }}
+            </span>
+        </div>
+
+        <div class="risk-card {{ h_class }}">
+            <div style="font-size:2.5rem">🫀</div>
+            <div style="font-weight:700;color:#2c3e50;margin:6px 0">Heart Disease Risk</div>
+            <div class="risk-pct {{ h_class }}">{{ report.heart_prob }}%</div>
+            <div class="progress-bar"><div class="progress-fill {{ h_class }}" style="width:{{ report.heart_prob }}%"></div></div>
+            <span class="badge badge-{{ 'danger' if h_class == 'high' else ('warning' if h_class == 'moderate' else 'success') }}" style="margin-top:8px">
+                {{ report.heart_risk }}
+            </span>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <!-- Lab Values -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-flask"></i> Submitted Lab Values</div>
+            <div class="card-body">
+                <p style="font-size:0.8rem;font-weight:700;color:#1a3c6e;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.5px">Blood Sugar & Metabolic</p>
+                <div class="lab-grid" style="margin-bottom:1.25rem">
+                    <div class="lab-item"><label>Glucose</label><value>{{ report.glucose or '—' }} mg/dL</value></div>
+                    <div class="lab-item"><label>Blood Pressure</label><value>{{ report.blood_pressure or '—' }} mmHg</value></div>
+                    <div class="lab-item"><label>BMI</label><value>{{ report.bmi or '—' }}</value></div>
+                    <div class="lab-item"><label>Insulin</label><value>{{ report.insulin or '—' }} μU/mL</value></div>
+                    <div class="lab-item"><label>Pregnancies</label><value>{{ report.pregnancies or '0' }}</value></div>
+                    <div class="lab-item"><label>DPF</label><value>{{ report.dpf or '—' }}</value></div>
+                </div>
+                <p style="font-size:0.8rem;font-weight:700;color:#6c3483;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.5px">CBC</p>
+                <div class="lab-grid" style="margin-bottom:1.25rem">
+                    <div class="lab-item"><label>Hemoglobin</label><value>{{ report.hemoglobin or '—' }} g/dL</value></div>
+                    <div class="lab-item"><label>WBC</label><value>{{ report.wbc or '—' }} ×10³/μL</value></div>
+                    <div class="lab-item"><label>Platelets</label><value>{{ report.platelets or '—' }} ×10³/μL</value></div>
+                    <div class="lab-item"><label>RBC</label><value>{{ report.rbc or '—' }} ×10⁶/μL</value></div>
+                    <div class="lab-item"><label>MCV</label><value>{{ report.mcv or '—' }} fL</value></div>
+                    <div class="lab-item"><label>MCHC</label><value>{{ report.mchc or '—' }} g/dL</value></div>
+                </div>
+                <p style="font-size:0.8rem;font-weight:700;color:#d35400;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.5px">Cardiac</p>
+                <div class="lab-grid">
+                    <div class="lab-item"><label>Chest Pain</label><value>Type {{ report.chest_pain or '0' }}</value></div>
+                    <div class="lab-item"><label>Cholesterol</label><value>{{ report.cholesterol or '—' }} mg/dL</value></div>
+                    <div class="lab-item"><label>Heart Rate</label><value>{{ report.heart_rate or '—' }} bpm</value></div>
+                    <div class="lab-item"><label>Ex. Angina</label><value>{{ 'Yes' if report.exercise_angina == 1 else 'No' }}</value></div>
+                    <div class="lab-item"><label>Oldpeak</label><value>{{ report.oldpeak or '0' }}</value></div>
+                    <div class="lab-item"><label>Vessels (CA)</label><value>{{ report.ca or '0' }}</value></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Summary -->
+        <div class="card">
+            <div class="card-header" style="background:linear-gradient(135deg,#6c3483,#9b59b6)">
+                <i class="fas fa-robot"></i> AI-Generated Diagnostic Summary
+            </div>
+            <div class="card-body">
+                <div class="ai-summary">{{ report.ai_summary }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align:center;margin-top:1.5rem;padding:1rem;background:#fff9e6;border-radius:12px;border:1px solid #f0c040;font-size:0.8rem;color:#7f6000">
+        ⚠️ <strong>Medical Disclaimer:</strong> This AI-generated report is for informational purposes only and does not constitute medical advice.
+        Always consult a qualified healthcare professional for diagnosis, treatment, or medical guidance.
+    </div>
+</div>
+{% endblock %}

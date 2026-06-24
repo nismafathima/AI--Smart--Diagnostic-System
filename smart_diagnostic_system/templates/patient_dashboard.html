@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard - AI Diagnostic{% endblock %}
+{% block content %}
+<div class="main-content">
+    <div class="page-header">
+        <div>
+            <div class="page-title">Welcome back, {{ user.name }} 👋</div>
+            <div class="page-subtitle">Track your health predictions and diagnostic reports</div>
+        </div>
+        <a href="/patient/upload" class="btn btn-primary"><i class="fas fa-plus"></i> New Lab Report</a>
+    </div>
+
+    <!-- Patient Info Card -->
+    <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-body" style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap">
+            <div style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#1a3c6e,#2980b9);display:flex;align-items:center;justify-content:center;font-size:1.75rem;color:white;font-weight:700;flex-shrink:0">
+                {{ user.name[0]|upper }}
+            </div>
+            <div>
+                <div style="font-size:1.25rem;font-weight:700;color:#1a3c6e">{{ user.name }}</div>
+                <div style="color:#7f8c8d;font-size:0.875rem">{{ user.email }}</div>
+                <div style="display:flex;gap:1rem;margin-top:6px;font-size:0.875rem">
+                    <span><i class="fas fa-birthday-cake" style="color:#2980b9"></i> Age: {{ user.age or 'N/A' }}</span>
+                    <span><i class="fas fa-venus-mars" style="color:#2980b9"></i> {{ user.gender or 'N/A' }}</span>
+                    <span><i class="fas fa-calendar" style="color:#2980b9"></i> Member since {{ user.created_at[:10] }}</span>
+                </div>
+            </div>
+            <div style="margin-left:auto;text-align:center">
+                <div style="font-size:2rem;font-weight:700;color:#1a3c6e">{{ reports|length }}</div>
+                <div style="color:#7f8c8d;font-size:0.85rem">Reports Generated</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports -->
+    {% if reports %}
+    <!-- Most recent result summary -->
+    {% set r = reports[0] %}
+    <div class="grid-3" style="margin-bottom:1.5rem">
+        <div class="card">
+            <div class="card-body" style="text-align:center;padding:1.5rem">
+                <div style="font-size:2.5rem;margin-bottom:8px">🍬</div>
+                <div style="font-size:0.85rem;color:#7f8c8d;margin-bottom:8px">Diabetes Risk</div>
+                <span class="badge badge-{% if 'High' in r.diabetes_risk %}danger{% elif 'Moderate' in r.diabetes_risk %}warning{% else %}success{% endif %}" style="font-size:0.9rem;padding:6px 16px">
+                    {{ r.diabetes_risk }}
+                </span>
+                <div style="margin-top:8px;font-size:0.8rem;color:#7f8c8d">{{ r.diabetes_prob }}% probability</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body" style="text-align:center;padding:1.5rem">
+                <div style="font-size:2.5rem;margin-bottom:8px">🩸</div>
+                <div style="font-size:0.85rem;color:#7f8c8d;margin-bottom:8px">Anemia Detection</div>
+                <span class="badge badge-{% if 'High' in r.anemia_risk %}danger{% elif 'Moderate' in r.anemia_risk %}warning{% else %}success{% endif %}" style="font-size:0.9rem;padding:6px 16px">
+                    {{ r.anemia_risk }}
+                </span>
+                <div style="margin-top:8px;font-size:0.8rem;color:#7f8c8d">{{ r.anemia_prob }}% probability</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body" style="text-align:center;padding:1.5rem">
+                <div style="font-size:2.5rem;margin-bottom:8px">🫀</div>
+                <div style="font-size:0.85rem;color:#7f8c8d;margin-bottom:8px">Heart Disease Risk</div>
+                <span class="badge badge-{% if 'High' in r.heart_risk %}danger{% elif 'Moderate' in r.heart_risk %}warning{% else %}success{% endif %}" style="font-size:0.9rem;padding:6px 16px">
+                    {{ r.heart_risk }}
+                </span>
+                <div style="margin-top:8px;font-size:0.8rem;color:#7f8c8d">{{ r.heart_prob }}% probability</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- All Reports -->
+    <div class="card">
+        <div class="card-header"><i class="fas fa-history"></i> My Diagnostic Reports</div>
+        <div class="card-body" style="padding:0">
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>#</th><th>Date</th><th>Diabetes</th><th>Anemia</th><th>Heart</th><th>Actions</th></tr></thead>
+                    <tbody>
+                    {% for r in reports %}
+                    <tr>
+                        <td>#{{ r.id }}</td>
+                        <td>{{ r.created_at[:16] }}</td>
+                        <td><span class="badge badge-{% if 'High' in r.diabetes_risk %}danger{% elif 'Moderate' in r.diabetes_risk %}warning{% else %}success{% endif %}">{{ r.diabetes_risk }}</span></td>
+                        <td><span class="badge badge-{% if 'High' in r.anemia_risk %}danger{% elif 'Moderate' in r.anemia_risk %}warning{% else %}success{% endif %}">{{ r.anemia_risk }}</span></td>
+                        <td><span class="badge badge-{% if 'High' in r.heart_risk %}danger{% elif 'Moderate' in r.heart_risk %}warning{% else %}success{% endif %}">{{ r.heart_risk }}</span></td>
+                        <td>
+                            <a href="/patient/view_report/{{ r.id }}" class="btn btn-primary btn-sm"><i class="fas fa-eye"></i> View</a>
+                            <a href="/download_report/{{ r.id }}" class="btn btn-success btn-sm"><i class="fas fa-download"></i> PDF</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not reports %}
+                    <tr><td colspan="6" style="text-align:center;color:#7f8c8d;padding:3rem">
+                        <i class="fas fa-file-medical" style="font-size:2rem;margin-bottom:1rem;display:block;opacity:0.4"></i>
+                        No reports yet. <a href="/patient/upload" style="color:#2980b9">Upload your first lab report →</a>
+                    </td></tr>
+                    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

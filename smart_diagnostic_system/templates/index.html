@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Diagnostic System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #1a3c6e; --accent: #2980b9; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f8fc; }
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f2642 0%, #1a3c6e 40%, #2980b9 100%);
+            display: flex; align-items: center; justify-content: center;
+            text-align: center; padding: 2rem; position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .hero-content { position: relative; z-index: 1; max-width: 800px; }
+        .hero-icon { font-size: 4.5rem; color: #74b9ff; margin-bottom: 1.5rem; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        h1 { font-size: 3rem; color: white; font-weight: 800; line-height: 1.2; margin-bottom: 1rem; }
+        h1 span { color: #74b9ff; }
+        .subtitle { font-size: 1.15rem; color: rgba(255,255,255,0.8); margin-bottom: 2.5rem; line-height: 1.7; }
+        .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 3rem; }
+        .btn {
+            padding: 14px 32px; border-radius: 12px; font-size: 1rem; font-weight: 700;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 10px; transition: all 0.25s;
+        }
+        .btn-white { background: white; color: var(--primary); }
+        .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+        .btn-outline { border: 2px solid rgba(255,255,255,0.7); color: white; }
+        .btn-outline:hover { background: rgba(255,255,255,0.15); transform: translateY(-2px); }
+        .features-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 700px; margin: 0 auto;
+        }
+        .feature-pill {
+            background: rgba(255,255,255,0.12); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 14px;
+            padding: 1.25rem 1rem; color: white; text-align: center;
+        }
+        .feature-pill i { font-size: 1.75rem; color: #74b9ff; margin-bottom: 8px; display: block; }
+        .feature-pill span { font-size: 0.85rem; opacity: 0.9; }
+        .demo-creds {
+            margin-top: 2.5rem; background: rgba(255,255,255,0.1); border-radius: 12px;
+            padding: 1rem 1.5rem; color: rgba(255,255,255,0.85); font-size: 0.85rem;
+            display: inline-block;
+        }
+        .demo-creds strong { color: #74b9ff; }
+        @media(max-width:768px) { h1 { font-size: 2rem; } .features-grid { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-icon"><i class="fas fa-heartbeat"></i></div>
+        <h1>AI Smart <span>Diagnostic</span> Prediction System</h1>
+        <p class="subtitle">
+            Advanced Machine Learning + GenAI-powered health predictions for<br>
+            Diabetes Risk, Anemia Detection & Heart Disease Analysis
+        </p>
+        <div class="hero-buttons">
+            <a href="/login" class="btn btn-white"><i class="fas fa-sign-in-alt"></i> Login</a>
+            <a href="/register" class="btn btn-outline"><i class="fas fa-user-plus"></i> Register as Patient</a>
+        </div>
+        <div class="features-grid">
+            <div class="feature-pill">
+                <i class="fas fa-brain"></i>
+                <span>ML + Deep Learning Predictions</span>
+            </div>
+            <div class="feature-pill">
+                <i class="fas fa-robot"></i>
+                <span>GenAI Diagnostic Reports</span>
+            </div>
+            <div class="feature-pill">
+                <i class="fas fa-comments"></i>
+                <span>Health AI Chatbot</span>
+            </div>
+            <div class="feature-pill">
+                <i class="fas fa-file-pdf"></i>
+                <span>PDF Report Download</span>
+            </div>
+            <div class="feature-pill">
+                <i class="fas fa-shield-alt"></i>
+                <span>Admin Panel</span>
+            </div>
+            <div class="feature-pill">
+                <i class="fas fa-chart-line"></i>
+                <span>Risk Analytics</span>
+            </div>
+        </div>
+        <div class="demo-creds">
+            <strong>Demo Admin Login:</strong> admin@diagnostic.com / admin123
+        </div>
+    </div>
+</section>
+</body>
+</html>
